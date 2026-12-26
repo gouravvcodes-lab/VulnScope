@@ -1,0 +1,23 @@
+﻿from fastapi import FastAPI
+
+app = FastAPI(title="VulnScope API")
+
+@app.get("/")
+def home():
+    return {"message": "VulnScope Backend is Running"}
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+@app.get("/dashboard")
+def dashboard():
+    return {
+        "status": "online",
+        "database": "Not connected",
+        "findings": [
+            {"title": "Session Cookie Configuration", "severity": "High", "fix": "Review Secure and HttpOnly cookie settings."},
+            {"title": "Content Security Policy", "severity": "Medium", "fix": "Configure an appropriate security policy."},
+            {"title": "Referrer Policy", "severity": "Low", "fix": "Configure a suitable Referrer-Policy header."}
+        ]
+    }
