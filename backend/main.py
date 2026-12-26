@@ -1,4 +1,5 @@
-﻿from fastapi import FastAPI
+﻿from database import check_database
+from fastapi import FastAPI
 
 app = FastAPI(title="VulnScope API")
 
@@ -14,10 +15,11 @@ def health():
 def dashboard():
     return {
         "status": "online",
-        "database": "Not connected",
+        "database": "Connected" if check_database() else "Not connected",
         "findings": [
             {"title": "Session Cookie Configuration", "severity": "High", "fix": "Review Secure and HttpOnly cookie settings."},
             {"title": "Content Security Policy", "severity": "Medium", "fix": "Configure an appropriate security policy."},
             {"title": "Referrer Policy", "severity": "Low", "fix": "Configure a suitable Referrer-Policy header."}
         ]
     }
+
