@@ -1,4 +1,5 @@
-﻿from scanner.checks.headers import check_headers
+﻿from scanner.intelligence import enrich_finding
+from scanner.checks.headers import check_headers
 from scanner.checks.cookies import check_cookies
 from scanner.checks.transport import check_transport
 from scanner.checks.exposure import check_exposure
@@ -65,4 +66,5 @@ def run_assessment(profile):
     for checker in checkers:
         findings.extend(checker(observations))
 
-    return findings
+    return [enrich_finding(f) for f in findings]
+

@@ -86,3 +86,53 @@ class ScanResponse(BaseModel):
 
 class ScanDetailResponse(ScanResponse):
     findings: list[FindingResponse]
+
+class FindingStatusUpdate(BaseModel):
+    status: Literal["open", "in_progress", "resolved"]
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class RemediationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    finding_id: int
+    status: str
+    notes: str | None
+    updated_at: datetime | None
+
+
+class FindingWithContext(FindingResponse):
+    target_id: int
+    target_name: str
+    target_url: str
+    assessment_mode: str
+
+
+class FindingDetailResponse(FindingWithContext):
+    remediation_history: list[RemediationResponse]
+
+class FindingStatusUpdate(BaseModel):
+    status: Literal["open", "in_progress", "resolved"]
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class RemediationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    finding_id: int
+    status: str
+    notes: str | None
+    updated_at: datetime | None
+
+
+class FindingWithContext(FindingResponse):
+    target_id: int
+    target_name: str
+    target_url: str
+    assessment_mode: str
+
+
+class FindingDetailResponse(FindingWithContext):
+    remediation_history: list[RemediationResponse]
