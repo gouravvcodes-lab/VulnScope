@@ -44,3 +44,45 @@ class TargetResponse(BaseModel):
     scope: str | None
     status: str
     created_at: datetime | None
+
+from typing import Literal
+
+
+class ScanCreate(BaseModel):
+    target_id: int = Field(gt=0)
+    profile: Literal["needs_review", "hardened"] = "needs_review"
+
+
+class FindingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    scan_id: int
+    title: str
+    category: str
+    severity: str
+    classification: str
+    description: str
+    evidence: str
+    impact: str
+    remediation: str
+    reference: str | None
+    status: str
+    created_at: datetime | None
+
+
+class ScanResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    target_id: int
+    status: str
+    assessment_mode: str
+    started_at: datetime | None
+    completed_at: datetime | None
+    total_findings: int
+    error_message: str | None
+
+
+class ScanDetailResponse(ScanResponse):
+    findings: list[FindingResponse]

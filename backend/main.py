@@ -1,4 +1,5 @@
-﻿from targets import router as targets_router
+﻿from scans import router as scans_router
+from targets import router as targets_router
 from database import check_database
 from fastapi import FastAPI
 
@@ -26,4 +27,7 @@ def dashboard():
 
 
 app.include_router(targets_router)
+
+
+app.include_router(scans_router)
 
