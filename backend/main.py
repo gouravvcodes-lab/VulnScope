@@ -1,4 +1,5 @@
-﻿from database import check_database
+﻿from targets import router as targets_router
+from database import check_database
 from fastapi import FastAPI
 
 app = FastAPI(title="VulnScope API")
@@ -22,4 +23,7 @@ def dashboard():
             {"title": "Referrer Policy", "severity": "Low", "fix": "Configure a suitable Referrer-Policy header."}
         ]
     }
+
+
+app.include_router(targets_router)
 
