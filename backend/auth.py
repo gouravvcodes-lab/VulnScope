@@ -1,4 +1,5 @@
-﻿from datetime import datetime
+﻿from rate_limit import enforce_login_limit, enforce_registration_limit
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -32,6 +33,8 @@ class UserResponse(BaseModel):
 
 @router.post("/register", response_model=UserResponse, status_code=201)
 def register(data: RegisterRequest, db: Session = Depends(get_db)):
+    enforce_registration_limit()
+
     user = User(
         name=data.name,
         email=str(data.email).lower(),
@@ -80,6 +83,8 @@ def login(
     response: Response,
     db: Session = Depends(get_db)
 ):
+    enforce_login_limit(str(data.email))
+
     user = db.scalar(
         select(User).where(User.email == str(data.email).lower())
     )
@@ -131,3 +136,4 @@ def logout(
     db.commit()
 
     return Response(status_code=204)
+
