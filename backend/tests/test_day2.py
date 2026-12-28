@@ -7,21 +7,81 @@ from scanner.engine import run_assessment
 from scanner.checks.transport import check_transport
 
 
-def request(method, path, body=None):
+
+import uuid as _test_uuid
+from functools import lru_cache as _test_cache
+
+
+def _raw_test_request(method, path, body=None, token=None):
     payload = json.dumps(body).encode() if body is not None else None
+
+    headers = {"Content-Type": "application/json"}
+
+    if token:
+        headers["Authorization"] = "Bearer " + token
 
     req = Request(
         "http://127.0.0.1:8000" + path,
         data=payload,
         method=method,
-        headers={"Content-Type": "application/json"}
+        headers=headers
     )
 
     try:
-        with urlopen(req, timeout=10) as response:
-            return response.status, json.loads(response.read())
+        with urlopen(req, timeout=15) as response:
+            data = response.read()
+            return response.status, json.loads(data) if data else None
+
     except HTTPError as error:
-        return error.code, json.loads(error.read())
+        data = error.read()
+        return error.code, json.loads(data) if data else None
+
+
+@_test_cache(maxsize=1)
+def _test_session_token():
+    email = f"regression-{_test_uuid.uuid4().hex}@example.com"
+    password = _test_uuid.uuid4().hex
+
+    status, _ = _raw_test_request("POST", "/auth/register", {
+        "name": "Regression Test User",
+        "email": email,
+        "password": password
+    })
+
+    if status != 201:
+        raise RuntimeError("Unable to register regression test user")
+
+    status, result = _raw_test_request("POST", "/auth/login", {
+        "email": email,
+        "password": password
+    })
+
+    if status != 200:
+        raise RuntimeError("Unable to authenticate regression test user")
+
+    token = result["access_token"]
+
+    status, _ = _raw_test_request("POST", "/targets/", {
+        "name": "Demo Application",
+        "url": "https://example.invalid/",
+        "authorisation_confirmed": True,
+        "scope": "/"
+    }, token=token)
+
+    if status not in (200, 201):
+        raise RuntimeError("Unable to create regression test target")
+
+    return token
+
+
+def request(method, path, body=None):
+    return _raw_test_request(
+        method,
+        path,
+        body,
+        token=_test_session_token()
+    )
+
 
 
 class TestAssessmentEngine(unittest.TestCase):
@@ -115,3 +175,4 @@ class TestAPI(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

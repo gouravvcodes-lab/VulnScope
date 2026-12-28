@@ -21,3 +21,29 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+
+from auth import router as auth_router
+app.include_router(auth_router)
+
+from reports import router as reports_router
+app.include_router(reports_router)
+
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_validation_error(request, exc):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {
+                    "loc": list(error["loc"]),
+                    "msg": error["msg"],
+                    "type": error["type"]
+                }
+                for error in exc.errors()
+            ]
+        }
+    )

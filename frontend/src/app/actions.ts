@@ -1,4 +1,5 @@
 ﻿"use server";
+import { authenticatedFetch } from "@/lib/api";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -11,7 +12,7 @@ async function send<T>(
   body?: object
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
-    const response = await fetch(`${API}${path}`, {
+    const response = await authenticatedFetch(`${API}${path}`, {
       method,
       headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
@@ -121,3 +122,4 @@ export async function archiveTarget(form: FormData) {
     "targets"
   );
 }
+
