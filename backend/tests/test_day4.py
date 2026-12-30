@@ -5,10 +5,11 @@ from datetime import datetime, timezone, timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from main import app
 from database import engine
-from models import UserSession
+from models import Target, UserSession
 from security import hash_password, verify_password, hash_session_token
 
 
@@ -141,6 +142,23 @@ class Day4Tests(unittest.TestCase):
         )
 
         self.assertIn(response.status_code, (403, 404))
+
+    def test_database_target_uniqueness(self):
+        with Session(engine) as db:
+            original = db.get(Target, self.target_id)
+            duplicate = Target(
+                user_id=original.user_id,
+                url=original.url,
+                name="Duplicate target",
+                authorisation_confirmed=True,
+                scope="/",
+                status="active"
+            )
+            db.add(duplicate)
+
+            with self.assertRaises(IntegrityError):
+                db.commit()
+            db.rollback()
 
     def test_pdf_reporting(self):
         path = f"/reports/scans/{self.scan_id}/pdf"

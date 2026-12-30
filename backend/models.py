@@ -1,6 +1,6 @@
 ﻿from sqlalchemy import (
     Column, Integer, String, Text, Boolean,
-    DateTime, ForeignKey, func
+    DateTime, ForeignKey, UniqueConstraint, func
 )
 from sqlalchemy.orm import DeclarativeBase
 
@@ -21,6 +21,9 @@ class User(Base):
 
 class Target(Base):
     __tablename__ = "targets"
+    __table_args__ = (
+        UniqueConstraint("user_id", "url", name="uq_targets_user_url"),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)

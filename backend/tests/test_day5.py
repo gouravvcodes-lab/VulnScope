@@ -85,6 +85,17 @@ class Day5SecurityTests(unittest.TestCase):
 
             self.assertEqual(response.status_code, 429)
 
+    def test_database_readiness(self):
+        with patch("main.check_database", return_value=True):
+            response = self.client.get("/ready")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["database"], "connected")
+
+        with patch("main.check_database", return_value=False):
+            response = self.client.get("/ready")
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["database"], "unavailable")
+
     def test_security_headers(self):
         for path in ["/health", "/dashboard"]:
             with self.subTest(path=path):

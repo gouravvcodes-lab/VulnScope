@@ -1,5 +1,6 @@
 ﻿from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from dependencies import get_db, get_current_user
@@ -40,7 +41,21 @@ def create_target(
     )
 
     db.add(target)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        duplicate = db.scalar(
+            select(Target).where(
+                Target.url == str(data.url),
+                Target.user_id == user.id
+            )
+        )
+        if duplicate is not None:
+            raise HTTPException(409, "Target already exists")
+        raise
+
     db.refresh(target)
 
     return target

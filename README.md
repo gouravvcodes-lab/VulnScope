@@ -14,7 +14,7 @@ A full-stack security assessment and vulnerability management application demons
 - Downloadable PDF assessment reports.
 - Login and registration rate limiting.
 - Security response headers.
-- 33 passing automated backend tests.
+- 35 passing automated backend tests.
 
 ## Technology Stack
 
@@ -126,6 +126,8 @@ npm.cmd run dev
 |---|---|
 | Frontend | http://localhost:3000 |
 | Backend API | http://127.0.0.1:8000 |
+| Process liveness | http://127.0.0.1:8000/health |
+| Database readiness | http://127.0.0.1:8000/ready |
 | Swagger documentation | http://127.0.0.1:8000/docs |
 | PostgreSQL host port | 55432 |
 
@@ -149,7 +151,7 @@ cd backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Latest verified result: 33 tests passed in 8.123 seconds.
+Latest verified result: 35 tests passed in 7.682 seconds.
 
 Frontend verification:
 
@@ -199,6 +201,20 @@ This project demonstrates full-stack development, relational database design, RE
 ### Finding Details and Remediation
 ![Remediation](docs/screenshots/remediation.png)
 
+### Report Generation and History
+![Reports](docs/screenshots/reports.png)
+
 ### PDF Security Report
 ![Report](docs/screenshots/report.png)
+
+
+## Dependency Security Audit
+
+Audit conducted on December 30, 2026.
+
+- Frontend npm audit: zero known vulnerabilities reported.
+- Backend pinned dependency audit: one known vulnerability in Pillow 13.0.0 (CVE-2026-137940), a dependency of ReportLab.
+- No patched release was listed at the time of the audit.
+- VulnScope does not directly use the affected ImageMath operations or accept user-uploaded images.
+- The advisory will be monitored for a compatible security update.
 

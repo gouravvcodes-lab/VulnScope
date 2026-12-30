@@ -1,4 +1,6 @@
 ﻿from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from database import check_database
 
 from targets import router as targets_router
 from scans import router as scans_router
@@ -22,6 +24,17 @@ def home():
 def health():
     return {"status": "healthy"}
 
+
+@app.get("/ready")
+def readiness():
+    if not check_database():
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not_ready", "database": "unavailable"}
+        )
+
+    return {"status": "ready", "database": "connected"}
+
 from auth import router as auth_router
 app.include_router(auth_router)
 
@@ -29,7 +42,6 @@ from reports import router as reports_router
 app.include_router(reports_router)
 
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 
 
 @app.exception_handler(RequestValidationError)
