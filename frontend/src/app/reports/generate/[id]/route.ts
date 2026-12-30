@@ -4,7 +4,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (request.headers.get("origin") !== (process.env.VULNSCOPE_PUBLIC_ORIGIN || new URL(request.url).origin)) {
     return new Response("Forbidden", { status: 403 });
   }
 
@@ -16,3 +16,4 @@ export async function POST(
 
   return relayPdf(request, `/reports/scans/${id}/pdf`, "POST");
 }
+
