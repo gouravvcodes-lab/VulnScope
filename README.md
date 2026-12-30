@@ -177,7 +177,7 @@ TypeScript, linting and production build completed successfully.
 
 ## Scope and Limitations
 
-VulnScope is an educational and portfolio project. A separate, bounded cloud guest mode is supported; see the [deployment guide](docs/DEPLOYMENT.md). No live URL is claimed until deployment and smoke testing succeed.
+VulnScope is an educational and portfolio project. A separate, bounded cloud guest mode is supported; see the [deployment guide](docs/DEPLOYMENT.md). **Live Demo:** [Launch VulnScope](https://vulnscope-yi3y.onrender.com)
 
 The assessment engine evaluates controlled fixture observations. It does not perform live website scanning or confirm real-world vulnerabilities.
 
@@ -217,4 +217,5 @@ Audit conducted on December 30, 2026.
 - No patched release was listed at the time of the audit.
 - VulnScope does not directly use the affected ImageMath operations or accept user-uploaded images.
 - The advisory will be monitored for a compatible security update.
+
 
