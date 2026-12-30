@@ -1,4 +1,6 @@
-﻿from rate_limit import enforce_login_limit, enforce_registration_limit
+﻿import settings
+from demo import create_guest, DEMO_SECONDS
+from rate_limit import enforce_login_limit, enforce_registration_limit
 from datetime import datetime
 from typing import Annotated
 
@@ -33,6 +35,8 @@ class UserResponse(BaseModel):
 
 @router.post("/register", response_model=UserResponse, status_code=201)
 def register(data: RegisterRequest, db: Session = Depends(get_db)):
+    if settings.DEMO_MODE:
+        raise HTTPException(403, "Use the public guest demo.")
     enforce_registration_limit()
 
     user = User(
@@ -83,6 +87,8 @@ def login(
     response: Response,
     db: Session = Depends(get_db)
 ):
+    if settings.DEMO_MODE:
+        raise HTTPException(403, "Use the public guest demo.")
     enforce_login_limit(str(data.email))
 
     user = db.scalar(
@@ -114,6 +120,13 @@ def login(
         access_token=token,
         expires_in=SESSION_SECONDS
     )
+
+
+@router.post("/demo", response_model=TokenResponse, status_code=201)
+def start_demo(db: Session = Depends(get_db)):
+    if not settings.DEMO_MODE:
+        raise HTTPException(404, "Demo unavailable")
+    return TokenResponse(access_token=create_guest(db), expires_in=DEMO_SECONDS)
 
 
 @router.get("/me", response_model=UserResponse)

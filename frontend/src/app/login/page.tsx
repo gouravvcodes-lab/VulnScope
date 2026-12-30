@@ -1,4 +1,7 @@
-﻿import { loginUser, registerUser } from "../auth-actions";
+﻿import { loginUser, registerUser, startDemo } from "../auth-actions";
+import { DEMO_MODE } from "@/lib/api";
+
+export const maxDuration = 120;
 
 export default async function LoginPage({
   searchParams,
@@ -20,6 +23,25 @@ export default async function LoginPage({
           Security assessment and vulnerability management
         </p>
 
+        {DEMO_MODE ? (
+          <section className="max-w-xl rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <h2 className="text-2xl font-semibold">Explore the live demo</h2>
+            <p className="my-4 text-slate-300">
+              Try the real dashboard with synthetic findings, run fixture assessments,
+              update remediation status and download PDF reports. No account required.
+            </p>
+            <p className="mb-4 text-sm text-slate-400">
+              Your private guest session lasts 30 minutes and uses a fixed demo target.
+              Usage limits apply. This does not scan real websites.
+            </p>
+            {error && <p role="alert" className="mb-4 text-amber-300">
+              The demo may be starting up or at capacity. Please try again shortly.
+            </p>}
+            <form action={startDemo}>
+              <button className={button}>Launch interactive demo</button>
+            </form>
+          </section>
+        ) : <>
         {error && (
           <p role="alert" className="mb-6 rounded-lg bg-red-950 p-4 text-red-200">
             {error === "register"
@@ -66,6 +88,7 @@ export default async function LoginPage({
             <button className={button}>Create account</button>
           </form>
         </div>
+        </>}
       </div>
     </main>
   );

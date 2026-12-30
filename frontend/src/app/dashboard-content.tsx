@@ -1,4 +1,4 @@
-﻿import { authenticatedFetch } from "@/lib/api";
+﻿import { API_BASE, DEMO_MODE, authenticatedFetch } from "@/lib/api";
 import Link from "next/link";
 import {
   ShieldCheck, Activity, Database, LayoutDashboard,
@@ -101,7 +101,7 @@ export default async function Home({
 
   try {
     const response = await authenticatedFetch(
-      `http://127.0.0.1:8000/dashboard${scanId ? `?scan_id=${scanId}` : ""}`,
+      `${API_BASE}/dashboard${scanId ? `?scan_id=${scanId}` : ""}`,
       { cache: "no-store" }
     );
 
@@ -215,6 +215,7 @@ export default async function Home({
         <section id="targets" className={panel}>
           <h2 className="mb-5 text-xl font-bold">Target Management</h2>
 
+          {DEMO_MODE ? <p className="text-sm text-slate-400">The public demo uses the preloaded synthetic target.</p> : (
           <form action={registerTarget} className="grid gap-4 md:grid-cols-2">
             <label className="space-y-2">
               <span>Target name</span>
@@ -237,7 +238,7 @@ export default async function Home({
             </label>
 
             <button className={button}>Register Target</button>
-          </form>
+          </form>)}
 
           <div className="mt-6 space-y-3">
             {data.targets.map((target) => (
@@ -248,7 +249,7 @@ export default async function Home({
                   <p className="mt-1 text-xs capitalize text-slate-400">{target.status}</p>
                 </div>
 
-                {target.status === "active" && (
+                {!DEMO_MODE && target.status === "active" && (
                   <form action={archiveTarget}>
                     <input type="hidden" name="target_id" value={target.id} />
                     <button className="rounded border border-slate-600 px-3 py-2 text-sm">
@@ -387,10 +388,10 @@ export default async function Home({
                   </select>
                 </label>
 
-                <label className="block space-y-2">
+                {!DEMO_MODE && (<label className="block space-y-2">
                   <span>Remediation notes</span>
                   <textarea name="notes" maxLength={2000} className={field} placeholder="Describe the resolution progress..." />
-                </label>
+                </label>)}
 
                 <button className={button}>Save Remediation</button>
               </form>

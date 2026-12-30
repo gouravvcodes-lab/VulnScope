@@ -1,4 +1,4 @@
-﻿import { authenticatedFetch } from "@/lib/api";
+﻿import { API_BASE, authenticatedFetch } from "@/lib/api";
 import Link from "next/link";
 import { ShieldAlert, ArrowLeft, History } from "lucide-react";
 
@@ -40,7 +40,7 @@ export default async function FindingPage({
     if (!/^\d+$/.test(id)) throw new Error("Invalid ID");
 
     const response = await authenticatedFetch(
-      `http://127.0.0.1:8000/findings/${id}`,
+      `${API_BASE}/findings/${id}`,
       { cache: "no-store" }
     );
 

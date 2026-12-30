@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from dependencies import get_db, get_current_user
+from demo import enforce_quota, MAX_UPDATES
 from models import Finding, Scan, Target, Remediation, User
 from schemas import (
     FindingResponse,
@@ -121,6 +122,9 @@ def update_finding_status(
         db, finding_id, user.id
     )
 
+    enforce_quota(db, user, Remediation, Remediation.user_id == user.id, MAX_UPDATES)
+    if user.is_demo and data.notes:
+        raise HTTPException(400, "Free-text notes are disabled in the public demo.")
     finding.status = data.status
 
     record = Remediation(

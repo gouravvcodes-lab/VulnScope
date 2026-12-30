@@ -6,7 +6,7 @@ import re
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 from dependencies import get_db, get_current_user
+from demo import enforce_quota, MAX_REPORTS
 from models import User, Target, Scan, Finding, Report
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -209,7 +210,24 @@ def create_report(
         .order_by(Finding.id)
     ).all()
 
+    enforce_quota(
+        db, user, Report,
+        Report.scan_id.in_(select(Scan.id).where(Scan.user_id == user.id)),
+        MAX_REPORTS,
+    )
     pdf = build_pdf(target, scan, findings)
+
+    if user.is_demo:
+        # Cloud service filesystems are ephemeral. Store bounded demo PDFs
+        # with their metadata in the managed database instead.
+        report = Report(scan_id=scan.id, file_reference=f"{uuid.uuid4().hex}.pdf", pdf_data=pdf)
+        db.add(report)
+        db.commit()
+        db.refresh(report)
+        return Response(
+            content=pdf, status_code=201, media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="vulnscope-assessment-{scan.id}-report-{report.id}.pdf"'}
+        )
 
     REPORT_DIR.mkdir(exist_ok=True)
     filename = f"{uuid.uuid4().hex}.pdf"
@@ -258,6 +276,12 @@ def download_report(
 
     if report is None:
         raise HTTPException(404, "Report not found")
+
+    if report.pdf_data is not None:
+        return Response(
+            content=report.pdf_data, media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="vulnscope-report-{report.id}.pdf"'}
+        )
 
     if not re.fullmatch(r"[0-9a-f]{32}\.pdf", report.file_reference):
         raise HTTPException(404, "Report file not found")

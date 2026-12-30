@@ -1,4 +1,6 @@
-﻿from fastapi import FastAPI
+﻿import hmac
+import settings
+from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from database import check_database
 
@@ -7,7 +9,9 @@ from scans import router as scans_router
 from findings import router as findings_router
 from dashboard import router as dashboard_router
 
-app = FastAPI(title="VulnScope API")
+app = FastAPI(title="VulnScope API", docs_url=None if settings.DEMO_MODE else "/docs",
+              redoc_url=None if settings.DEMO_MODE else "/redoc",
+              openapi_url=None if settings.DEMO_MODE else "/openapi.json")
 
 app.include_router(targets_router)
 app.include_router(scans_router)
@@ -63,7 +67,14 @@ async def safe_validation_error(request, exc):
 
 @app.middleware("http")
 async def security_headers(request, call_next):
-    response = await call_next(request)
+    if settings.DEMO_MODE and request.url.path not in ("/health", "/ready"):
+        supplied = request.headers.get("X-VulnScope-Proxy-Key", "")
+        if not hmac.compare_digest(supplied.encode(), settings.PROXY_KEY.encode()):
+            response = JSONResponse(status_code=403, content={"detail": "Access through the demo website."})
+        else:
+            response = await call_next(request)
+    else:
+        response = await call_next(request)
 
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"

@@ -11,6 +11,7 @@ from schemas import (
     ScanDetailResponse, FindingResponse
 )
 from scanner.engine import run_assessment
+from demo import enforce_quota, MAX_SCANS
 
 router = APIRouter(prefix="/scans", tags=["Scans"])
 
@@ -50,6 +51,7 @@ def create_scan(
     if not target.authorisation_confirmed or target.status != "active":
         raise HTTPException(409, "Target is not eligible")
 
+    enforce_quota(db, user, Scan, Scan.user_id == user.id, MAX_SCANS)
     scan = Scan(
         target_id=target.id,
         user_id=user.id,
@@ -59,8 +61,11 @@ def create_scan(
     )
 
     db.add(scan)
-    db.commit()
-    db.refresh(scan)
+    if user.is_demo:
+        db.flush()
+    else:
+        db.commit()
+        db.refresh(scan)
 
     scan_id = scan.id
 
@@ -83,6 +88,8 @@ def create_scan(
 
     except Exception:
         db.rollback()
+        if user.is_demo:
+            raise HTTPException(500, "Assessment processing failed")
 
         scan = db.get(Scan, scan_id)
         scan.status = "failed"

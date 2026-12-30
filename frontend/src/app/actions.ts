@@ -1,10 +1,10 @@
 ﻿"use server";
-import { authenticatedFetch } from "@/lib/api";
+import { API_BASE, authenticatedFetch } from "@/lib/api";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-const API = "http://127.0.0.1:8000";
+const API = API_BASE;
 
 async function send<T>(
   path: string,

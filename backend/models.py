@@ -1,6 +1,6 @@
 ﻿from sqlalchemy import (
     Column, Integer, String, Text, Boolean,
-    DateTime, ForeignKey, UniqueConstraint, func
+    DateTime, ForeignKey, UniqueConstraint, LargeBinary, false, func
 )
 from sqlalchemy.orm import DeclarativeBase
 
@@ -16,6 +16,7 @@ class User(Base):
     name = Column(String(120), nullable=False)
     email = Column(String(255), unique=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
+    is_demo = Column(Boolean, nullable=False, server_default=false())
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -88,6 +89,7 @@ class Report(Base):
     id = Column(Integer, primary_key=True)
     scan_id = Column(Integer, ForeignKey("scans.id"), nullable=False)
     file_reference = Column(String(500), nullable=False)
+    pdf_data = Column(LargeBinary, nullable=True)
     generated_at = Column(DateTime(timezone=True), server_default=func.now())
 
 

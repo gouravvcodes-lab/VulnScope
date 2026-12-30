@@ -1,7 +1,7 @@
 ﻿import type { ComponentProps } from "react";
 import Link from "next/link";
 import DashboardContent from "./dashboard-content";
-import { requireUser } from "@/lib/api";
+import { requireUser, DEMO_MODE } from "@/lib/api";
 import { logoutUser } from "./auth-actions";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +41,12 @@ export default async function Page(
         Fixture assessment mode: results are based on controlled observations, not live website scans.
       </div>
 
+      {DEMO_MODE && (
+        <div className="border-b border-slate-800 bg-slate-900 px-6 py-3 text-sm text-slate-300">
+          Guest demo · 30-minute session · 8 assessments (including the sample), 8 reports,
+          40 remediation updates. No personal data or website scanning.
+        </div>
+      )}
       <DashboardContent {...props} />
     </>
   );

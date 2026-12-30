@@ -16,6 +16,8 @@ def create_target(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
+    if user.is_demo:
+        raise HTTPException(403, "The public demo uses a fixed synthetic target.")
     if not data.authorisation_confirmed:
         raise HTTPException(
             400, "Authorisation must be confirmed"
@@ -96,6 +98,8 @@ def archive_target(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
+    if user.is_demo:
+        raise HTTPException(403, "The public demo target cannot be archived.")
     target = db.scalar(
         select(Target).where(
             Target.id == target_id,

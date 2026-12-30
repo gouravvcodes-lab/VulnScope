@@ -15,9 +15,9 @@ export async function relayPdf(
     return Response.redirect(new URL("/login", request.url), 303);
   }
 
-  if (!response.ok) {
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) {
     return new Response("Unable to download the requested report.", {
-      status: response.status,
+      status: response.ok ? 502 : response.status,
     });
   }
 

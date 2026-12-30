@@ -177,11 +177,11 @@ TypeScript, linting and production build completed successfully.
 
 ## Scope and Limitations
 
-VulnScope is a local educational and portfolio project.
+VulnScope is an educational and portfolio project. A separate, bounded cloud guest mode is supported; see the [deployment guide](docs/DEPLOYMENT.md). No live URL is claimed until deployment and smoke testing succeed.
 
 The assessment engine evaluates controlled fixture observations. It does not perform live website scanning or confirm real-world vulnerabilities.
 
-Production deployment would require additional measures, including HTTPS, centralized rate limiting, email verification, password recovery, session maintenance, durable private report storage, isolated test infrastructure, and a comprehensive security review.
+Production deployment would require additional measures, including HTTPS, centralized rate limiting, email verification, password recovery, session maintenance, production-grade report storage, isolated test infrastructure, and a comprehensive security review.
 
 ## Learning Outcomes
 

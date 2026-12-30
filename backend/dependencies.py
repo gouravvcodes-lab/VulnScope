@@ -1,4 +1,5 @@
-﻿from fastapi import Depends, HTTPException
+﻿import settings
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -33,14 +34,19 @@ def get_current_user(
     token: str = Depends(get_bearer_token),
     db: Session = Depends(get_db)
 ):
-    user = db.scalar(
+    query = (
         select(User)
         .join(UserSession, UserSession.user_id == User.id)
         .where(
             UserSession.token_hash == hash_session_token(token),
-            UserSession.expires_at > func.now()
+            UserSession.expires_at > func.now(),
+            User.is_demo.is_(settings.DEMO_MODE)
         )
     )
+
+    if settings.DEMO_MODE:
+        query = query.with_for_update(of=User)
+    user = db.scalar(query)
 
     if user is None:
         raise HTTPException(
