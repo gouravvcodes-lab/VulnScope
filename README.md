@@ -184,3 +184,21 @@ Production deployment would require additional measures, including HTTPS, centra
 ## Learning Outcomes
 
 This project demonstrates full-stack development, relational database design, REST API development, authentication, access control, automated testing, defensive security practices, and technical documentation.
+
+## Application Screenshots
+
+### Authentication
+![Login](docs/screenshots/login.png)
+
+### Vulnerability Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Assessment Findings
+![Findings](docs/screenshots/findings.png)
+
+### Finding Details and Remediation
+![Remediation](docs/screenshots/remediation.png)
+
+### PDF Security Report
+![Report](docs/screenshots/report.png)
+
